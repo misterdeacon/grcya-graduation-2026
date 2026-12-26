@@ -1,0 +1,39 @@
+.gitignore
+  s_5504b89e5a4d05::t_5a794d429927af 1-2
+README.md
+  s_5504b89e5a4d05::t_2447d518a0c92b 1-38
+admin.html
+  s_5504b89e5a4d05::t_fb724f3132250f 1-29
+admin.js
+  s_5504b89e5a4d05::t_5ae23662a24ac0 1-252
+app.js
+  s_5504b89e5a4d05::t_d6b910fe8ec154 1-182
+config.js
+  s_5504b89e5a4d05::t_89b1ec9f365b10 1-21
+index.html
+  s_5504b89e5a4d05::t_a7fc0dbb74feb0 1-23
+screen.html
+  s_5504b89e5a4d05::t_9130799faedd31 1-46
+screen.js
+  s_5504b89e5a4d05::t_2404929b400e99 1-250
+style.css
+  s_5504b89e5a4d05::t_e395c5a4c382a8 1-324
+vote.js
+  s_5504b89e5a4d05::t_0c6386301bf271 1-149
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "065a7ccb602a5ba04d010b56ba99c07665e58156",
+  "prompts": {},
+  "sessions": {
+    "s_5504b89e5a4d05": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "46d3899b-dd66-45bb-bbf2-7807be93dc8c",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "tiekken.ooi <tiekken.ooi@shopee.com>"
+    }
+  }
+}
