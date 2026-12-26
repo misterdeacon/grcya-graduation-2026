@@ -5,8 +5,8 @@
   let unVotes = null, votesFor, built = false, closing = false, finishing = false, seeded = false;
   const MAX = 40;
 
-  const toast = (t) => { const el = document.getElementById('toast'); el.textContent = t; el.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove('on'), 2200); };
-  const run = async (fn, ok) => { try { await fn(); if (ok) toast(ok); } catch (e) { toast('没有保存：' + (/permission/i.test(e.message) ? '这个账号还不是管理员' : e.message)); } };
+  const toast = (t, long) => { const el = document.getElementById('toast'); el.textContent = t; el.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove('on'), long ? 6000 : 2200); };
+  const run = async (fn, ok) => { try { await fn(); if (ok) toast(ok); } catch (e) { toast('没有保存：' + (/permission/i.test(e.message) ? '没有权限，请确认 Firebase Rules 已更新并发布' : e.message), true); } };
   // Two taps to confirm anything destructive (no pop-up dialogs).
   function twoTap(btn, label, fn) {
     if (btn.classList.contains('armed')) { btn.classList.remove('armed'); btn.textContent = btn.dataset.orig; clearTimeout(btn._t); return fn(); }
@@ -82,9 +82,9 @@
       seeded = true;
       if (!S.awards && Array.isArray(CFG.defaultAwards) && CFG.defaultAwards.length) {
         const a = {}; CFG.defaultAwards.forEach((t, i) => { a[Store.newId()] = { title: t, order: i }; });
-        Store.set('awards', a).then(() => toast('已载入默认奖项'));
+        run(() => Store.set('awards', a), '已载入默认奖项');
       }
-      if (!S.settings || !S.settings.minutes) Store.update('settings', { minutes: CFG.defaultMinutes || 2 });
+      if (!S.settings || !S.settings.minutes) Store.update('settings', { minutes: CFG.defaultMinutes || 2 }).catch(() => { });
     }
     if (!built) build();
     renderLive(); renderLists();
@@ -153,7 +153,7 @@
           <h2>奖项</h2>
           <p class="sub">一行一个奖项，按颁奖顺序排列。</p>
           <textarea id="awardsTxt" spellcheck="false" style="min-height:140px"></textarea>
-          <div class="a-row" style="margin-top:10px"><button class="btn pine" id="saveAwards">保存奖项</button></div>
+          <div class="a-row" style="margin-top:10px"><button class="btn pine" id="saveAwards">保存奖项</button><button class="btn" id="loadDefault">载入默认奖项</button></div>
         </section>
         <section class="panel">
           <h2>重新开始</h2>
@@ -188,6 +188,12 @@
     $('#mins').onchange = (e) => { const m = Math.min(30, Math.max(0.5, Number(e.target.value) || 3)); run(() => Store.update('settings', { minutes: m }), `每轮 ${fmt(m * 60000)}`); };
     $('#onePrize').onchange = (e) => run(() => Store.update('settings', { onePrize: e.target.checked }), e.target.checked ? '已开启：每人最多一个奖' : '已关闭：可重复得奖');
     $('#saveAwards').onclick = () => run(saveAwards, '奖项已保存');
+    $('#loadDefault').onclick = () => {
+      const d = CFG.defaultAwards || [];
+      if (!d.length) return toast('config.js 里没有 defaultAwards');
+      $('#awardsTxt').value = d.join('\n'); $('#awardsTxt').focus();
+      toast('已填入 config.js 的奖项，按「保存奖项」生效');
+    };
 
     const add = () => {
       const names = $('#addName').value.split(/[\n,，、]+/).map((x) => x.trim()).filter(Boolean);
