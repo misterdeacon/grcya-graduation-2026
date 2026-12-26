@@ -1,0 +1,25 @@
+README.md
+  s_5504b89e5a4d05::t_b1c53944a4b4f0 17-19,26
+admin.js
+  s_5504b89e5a4d05::t_6fc9180b4df363 2,20-25,29-70
+app.js
+  s_5504b89e5a4d05::t_f57716b2c2303c 20,22-25,44-48,107-111,147-148,150-151
+style.css
+  s_5504b89e5a4d05::t_ce18b9452a28a9 314-321
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "80b576ed04fa7a8e912339462f1078ee373a63d7",
+  "prompts": {},
+  "sessions": {
+    "s_5504b89e5a4d05": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "46d3899b-dd66-45bb-bbf2-7807be93dc8c",
+        "model": "unknown"
+      },
+      "human_author": "tiekken.ooi <tiekken.ooi@shopee.com>"
+    }
+  }
+}
