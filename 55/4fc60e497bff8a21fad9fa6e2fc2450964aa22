@@ -1,0 +1,16 @@
+config.js
+  h_3542dd579f53a9 14,18-23
+admin.js
+  h_3542dd579f53a9 231-242,244-245,249-251
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "554fc60e497bff8a21fad9fa6e2fc2450964aa22",
+  "prompts": {},
+  "humans": {
+    "h_3542dd579f53a9": {
+      "author": "tiekken.ooi <tiekken.ooi@shopee.com>"
+    }
+  }
+}
