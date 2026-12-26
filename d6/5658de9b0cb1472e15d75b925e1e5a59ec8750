@@ -1,0 +1,27 @@
+admin.js
+  s_5074b763d1efd6::t_e4207229d8e15a 160,165,247,282
+app.js
+  s_5074b763d1efd6::t_d719c7a0336f4a 88,180
+config.js
+  s_5074b763d1efd6::t_699ec096a7dd4c 17,20-22
+screen.js
+  s_5074b763d1efd6::t_04753ffe831a76 5,50,52,55,74,100-192
+vote.js
+  s_5074b763d1efd6::t_8d46dfac9af054 150
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "d65658de9b0cb1472e15d75b925e1e5a59ec8750",
+  "prompts": {},
+  "sessions": {
+    "s_5074b763d1efd6": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "21d0c133-39ad-40b2-88a4-abdbd0d57c3d",
+        "model": "unknown"
+      },
+      "human_author": "tiekken.ooi <tiekken.ooi@shopee.com>"
+    }
+  }
+}
