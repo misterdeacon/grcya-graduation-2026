@@ -1,0 +1,19 @@
+.gitignore
+  s_5504b89e5a4d05::t_2b2138eacd5f4c 2
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "e4ccee9e58be3314e5f1f4f133de0f83efcebde2",
+  "prompts": {},
+  "sessions": {
+    "s_5504b89e5a4d05": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "46d3899b-dd66-45bb-bbf2-7807be93dc8c",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "tiekken.ooi <tiekken.ooi@shopee.com>"
+    }
+  }
+}
