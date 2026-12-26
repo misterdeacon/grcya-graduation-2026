@@ -37,7 +37,7 @@
     if (cd) { const p = pending(S, S.live.awardId); if (p) cd.textContent = Math.ceil(p.left / 1000); }
     const left = timeLeft(S.live);
     app.querySelectorAll('[data-timer]').forEach((el) => {
-      el.hidden = !isFinite(left);
+      el.hidden = !(left > 0 && isFinite(left));
       el.textContent = '剩余 ' + fmt(left);
       el.classList.toggle('low', left <= 30000);
     });
@@ -68,13 +68,14 @@
     S.phase = phaseOf();
     if (S.phase === 'count') {
       const p = pending(S, aid);
-      paint('count|' + aid + p.at, head + card('', '得主即将揭晓', '请看大屏幕', `<div class="winner" data-cd>${Math.ceil(p.left / 1000)}</div>`));
+      paint('count|' + aid + p.at, head + card('', '得主即将揭晓', '请看大屏幕！', `<div class="winner" data-cd>${Math.ceil(p.left / 1000)}</div>`));
       return;
     }
     const win = winnerOf(S, aid);
     if (win) {
-      paint('win|' + aid + win, head + card('🏆', '得主揭晓', '恭喜！下一个奖项开始时会自动出现。', `<div class="winner">${esc(nameOf(win))}</div>`) + '<section class="v-live" id="live"></section>');
-      return drawLive(aid);
+      // The winner's name is only shown on the big screen, never on phones.
+      paint('win|' + aid + win, head + card('🏆', '得主已揭晓', '请看大屏幕！下一个奖项开始时这里会自动更新。'));
+      return;
     }
     if (mine) {
       paint('locked|' + aid + mine, head + card('✓', `你投给了 ${esc(nameOf(mine))}`, '每人一票，投出后不能更改。') + '<section class="v-live" id="live"></section>');

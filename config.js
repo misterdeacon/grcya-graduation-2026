@@ -22,7 +22,7 @@ window.GRCYA_CONFIG = {
     "Grace", "Willard", "Jimmy", "Yuheng"],
   presetId: "line2-v2",
   defaultMinutes: 2,      // voting time per award
-  revealSeconds: 10,      // countdown before a winner is shown
+  revealSeconds: 5,       // countdown before a winner is shown
   // Optional: the link shown under the QR code. Leave empty to use index.html next to screen.html.
   joinUrl: ""
 };
