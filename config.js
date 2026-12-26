@@ -11,9 +11,11 @@ window.GRCYA_CONFIG = {
   },
   // All data lives under this node, so this can share a Firebase project with other apps (e.g. the bingo).
   rootPath: "grcyaAwards",
-  // Award list used the first time the host panel opens (edit later in the host panel).
+  // Preset awards (LINE 2). Saved to Firebase the first time a host logs in.
+  // To push a new list later, edit it AND change presetId — the host panel will replace the award list once.
   defaultAwards: ["最佳忠心服侍奖", "最佳伸出援手奖", "最佳时尚服装奖", "最佳氛围担当奖", "最佳领袖风范奖",
     "最佳暖心天使奖", "最佳隐藏实力奖", "最佳认亲认戚奖", "最佳聊天搭子奖", "最佳已读乱回奖"],
+  presetId: "line2-v1",
   defaultMinutes: 2,      // voting time per award
   revealSeconds: 10,      // countdown before a winner is shown
   // Optional: the link shown under the QR code. Leave empty to use index.html next to screen.html.

@@ -78,14 +78,7 @@
       unVotes = aid ? Store.watch('votes/' + aid, (v) => { S.votes = v; renderLive(); }) : null;
     }
     if (S.loaded < 4) return;
-    if (!seeded) {
-      seeded = true;
-      if (!S.awards && Array.isArray(CFG.defaultAwards) && CFG.defaultAwards.length) {
-        const a = {}; CFG.defaultAwards.forEach((t, i) => { a[Store.newId()] = { title: t, order: i }; });
-        run(() => Store.set('awards', a), '已载入默认奖项');
-      }
-      if (!S.settings || !S.settings.minutes) Store.update('settings', { minutes: CFG.defaultMinutes || 2 }).catch(() => { });
-    }
+    if (!seeded) { seeded = true; applyPreset(); }
     if (!built) build();
     renderLive(); renderLists();
   }
@@ -230,6 +223,28 @@
       } else if (b.id === 'cancelReveal') run(() => Store.update('live', { pending: null }), '已取消揭晓');
       else if (b.id === 'uncrown') run(() => Store.remove(`awards/${aid}/winner`), '已撤销得主');
     };
+  }
+
+  // Write the preset awards from config.js once per presetId (first host login, or after you change presetId).
+  async function applyPreset() {
+    const d = Array.isArray(CFG.defaultAwards) ? CFG.defaultAwards.filter(Boolean) : [];
+    const pid = CFG.presetId || 'default';
+    const done = S.settings && S.settings.presetId === pid;
+    const hasAwards = list(S.awards).length > 0;
+    if (!d.length || (done && hasAwards)) return;
+    const byTitle = new Map(list(S.awards).map((a) => [a.title, a]));
+    const next = {};
+    d.forEach((t, i) => {
+      const o = byTitle.get(t);   // keep the same id (and any winner) for awards that already exist
+      next[o ? o.id : Store.newId()] = o && o.winner ? { title: t, order: i, winner: o.winner } : { title: t, order: i };
+    });
+    await run(async () => {
+      await Store.set('awards', next);
+      const st = { presetId: pid };
+      if (!S.settings || !S.settings.minutes) st.minutes = CFG.defaultMinutes || 2;
+      await Store.update('settings', st);
+      if (S.live && S.live.awardId && !next[S.live.awardId]) await Store.update('live', { awardId: null, voting: false, endsAt: null, ended: null, pending: null });
+    }, `已存入 ${d.length} 个预设奖项`);
   }
 
   async function saveAwards() {
