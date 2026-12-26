@@ -157,12 +157,12 @@
 
     const $ = (s) => root.querySelector(s);
     const liveAward = () => S.live && S.live.awardId;
-    $('#cur').onchange = (e) => run(() => Store.update('live', { awardId: e.target.value || null, voting: false, endsAt: null, ended: null, pending: null }), '已切换奖项');
+    $('#cur').onchange = (e) => run(() => Store.update('live', { awardId: e.target.value || null, voting: false, endsAt: null, ended: null, pending: null, layout: 'board' }), '已切换奖项');
     $('#next').onclick = () => {
       const as = list(S.awards); const i = as.findIndex((a) => a.id === liveAward());
       const nx = as.slice(i + 1).find((a) => !a.winner) || as[i + 1];
       if (!nx) return toast('已经是最后一个奖项');
-      run(() => Store.update('live', { awardId: nx.id, voting: false, endsAt: null, ended: null, pending: null, layout: 'bar' }), '下一个：' + nx.title);
+      run(() => Store.update('live', { awardId: nx.id, voting: false, endsAt: null, ended: null, pending: null, layout: 'board' }), '下一个：' + nx.title);
     };
     $('#vote').onclick = () => {
       if (isOpen(S.live)) run(() => Store.update('live', { voting: false, ended: true }), '投票已停止');
@@ -244,6 +244,7 @@
       if (awardsIn.length) { await Store.set('awards', awards); parts.push(awardsIn.length + ' 个奖项'); }
       if (peopleIn.length) { await Store.set('people', people); parts.push(peopleIn.length + ' 位参与者'); }
       const st = { presetId: pid };
+      await Store.update('live', { layout: 'board' });
       if (!S.settings || !S.settings.minutes) st.minutes = CFG.defaultMinutes || 2;
       await Store.update('settings', st);
       if (S.live && S.live.awardId && awardsIn.length && !awards[S.live.awardId]) await Store.update('live', { awardId: null, voting: false, endsAt: null, ended: null, pending: null });
@@ -278,7 +279,7 @@
     $('#extend').disabled = !open || !S.live.endsAt;
     $('#reveal').textContent = S.live && S.live.reveal === false ? '公布票数' : '隐藏票数（制造悬念）';
     $('#reveal').disabled = !award;
-    const lay = (S.live && S.live.layout) || 'bar';
+    const lay = (S.live && S.live.layout) || 'board';
     root.querySelectorAll('#layout [data-l]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.l === lay)));
     $('#clearVotes').disabled = !award;
 

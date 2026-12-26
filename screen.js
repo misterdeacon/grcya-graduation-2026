@@ -2,7 +2,7 @@
   const { Store, nominees, tally, ranked, esc, joinUrl, watchCore, palette, isOpen, timeLeft, fmt, pending, winnerOf, revealMs } = GRCYA;
   const $ = (id) => document.getElementById(id);
   const chart = $('chart'), crown = $('crown');
-  const S = { live: null, awards: null, people: null, settings: null, votes: null, layout: 'bar', liveLayout: null, crownHidden: false, crownFor: '' };
+  const S = { live: null, awards: null, people: null, settings: null, votes: null, layout: 'board', liveLayout: null, crownHidden: false, crownFor: '' };
   let unVotes = null, votesFor, view = { key: '' };
 
   // QR + join link
@@ -47,9 +47,12 @@
     // reveal: 10-second countdown, then the winner's name
     const pend = award && !award.winner ? pending(S, aid) : null;
     const win = award ? winnerOf(S, aid) : null;
+    const prevPhase = S.phase;
     S.phase = pend && pend.left > 0 ? 'count' : win ? 'crown' : '';
+    if (prevPhase === 'count' && S.phase === '') Sound.stop();      // reveal cancelled
     if (S.phase === 'count') {
       if (!crown.classList.contains('count') || crown.dataset.at != pend.at) {
+        Sound.roll(pend.left / 1000);
         crown.className = 'crown count'; crown.dataset.at = pend.at;
         const R2 = 54, C2 = 2 * Math.PI * R2;
         crown.innerHTML = `<p class="ca">${esc(award.title)}</p>
@@ -68,7 +71,7 @@
         const v = (t.rows.find((r) => r.id === win) || {}).votes || 0;
         crown.innerHTML = `<p class="ca">${esc(award.title)}</p><p class="cn">${esc(w ? w.name : '')}</p><p class="cm">${v} 票 · 按空格查看票数</p>`;
         crown.className = 'crown' + (S.pop ? ' pop' : '');
-        if (S.pop) confetti();
+        if (S.pop) { confetti(); if (S.booted) Sound.gong(); }
         S.pop = false;
         crown.hidden = false;
       } else crown.hidden = true;
@@ -94,6 +97,99 @@
       : ended ? ['', '时间到'] : ['', '等待开始'];
     chip.className = 'chip ' + state[0]; chip.lastElementChild.textContent = state[1];
   }
+  /* ---------- sound: drum roll during the countdown, gong on the reveal ----------
+     Made with the Web Audio API (no sound files needed). To use your own clip instead,
+     put e.g. reveal.mp3 in the repo and set revealSound: "reveal.mp3" in config.js —
+     it starts playing when the countdown starts. */
+  const Sound = (() => {
+    const custom = (GRCYA.CFG && GRCYA.CFG.revealSound) || '';
+    let on = false, ctx = null, master = null, verb = null, rollNodes = [], audio = null;
+    try { on = localStorage.getItem('grcya-sound') === 'on'; } catch (e) {}
+    const btn = document.createElement('button');
+    btn.type = 'button'; btn.id = 'soundBtn';
+    const label = () => { btn.textContent = on ? '🔊 声音开' : '🔇 开启声音'; btn.setAttribute('aria-pressed', String(on)); };
+    label();
+    document.getElementById('railBtn').before(btn);
+
+    function init() {
+      if (ctx) return ctx.resume();
+      ctx = new (window.AudioContext || window.webkitAudioContext)();
+      master = ctx.createGain(); master.gain.value = 0.9; master.connect(ctx.destination);
+      // small synthetic hall reverb
+      verb = ctx.createConvolver();
+      const len = ctx.sampleRate * 2.8, ir = ctx.createBuffer(2, len, ctx.sampleRate);
+      for (let c = 0; c < 2; c++) { const d = ir.getChannelData(c); for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 3); }
+      verb.buffer = ir; const vg = ctx.createGain(); vg.gain.value = 0.35; verb.connect(vg); vg.connect(master);
+      if (custom) { audio = new Audio(custom); audio.preload = 'auto'; }
+    }
+    btn.addEventListener('click', () => {
+      on = !on; label();
+      try { localStorage.setItem('grcya-sound', on ? 'on' : 'off'); } catch (e) {}
+      if (on) { init(); hit(ctx.currentTime + 0.02, 0.35); } else stop();
+    });
+    // Browsers only allow sound after a click on the page; any click/key unlocks it.
+    const unlock = () => { if (on) init(); };
+    addEventListener('pointerdown', unlock); addEventListener('keydown', unlock);
+
+    let noise = null;
+    const noiseBuf = () => {
+      if (noise) return noise;
+      noise = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate);
+      const d = noise.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+      return noise;
+    };
+    function hit(t, vol) {                     // one snare stroke
+      const src = ctx.createBufferSource(); src.buffer = noiseBuf();
+      const bp = ctx.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 1900 + Math.random() * 400; bp.Q.value = 0.8;
+      const g = ctx.createGain(); g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.09);
+      src.connect(bp); bp.connect(g); g.connect(master); g.connect(verb);
+      src.start(t, Math.random() * 0.5, 0.1); rollNodes.push(src);
+    }
+    function roll(secs) {
+      if (!on) return; init(); stop();
+      if (audio) { audio.currentTime = 0; audio.play().catch(() => {}); return; }
+      const t0 = ctx.currentTime + 0.05, dur = Math.max(0.5, secs - 0.05);
+      let t = t0;
+      while (t < t0 + dur) {                    // strokes speed up and get louder
+        const k = (t - t0) / dur;
+        hit(t, 0.12 + 0.5 * k * k);
+        t += 1 / (11 + 13 * k) * (0.9 + Math.random() * 0.2);
+      }
+      // low timpani rumble underneath
+      const o = ctx.createOscillator(); o.type = 'sine'; o.frequency.value = 68;
+      const g = ctx.createGain(); g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(0.35, t0 + dur); g.gain.linearRampToValueAtTime(0, t0 + dur + 0.08);
+      const trem = ctx.createOscillator(); trem.frequency.value = 18; const tg = ctx.createGain(); tg.gain.value = 0.12;
+      trem.connect(tg); tg.connect(g.gain);
+      o.connect(g); g.connect(master); o.start(t0); trem.start(t0); o.stop(t0 + dur + 0.1); trem.stop(t0 + dur + 0.1);
+      rollNodes.push(o, trem);
+    }
+    function gong() {
+      if (!on || audio) return; init();
+      const t = ctx.currentTime + 0.01;
+      // body: inharmonic partials with a long decay
+      [[73, 0.55, 7], [124, 0.35, 6], [187, 0.3, 5.5], [261, 0.22, 4.5], [349, 0.16, 4], [462, 0.12, 3.2], [611, 0.08, 2.6], [797, 0.05, 2]].forEach(([f, v, d]) => {
+        const o = ctx.createOscillator(); o.type = 'sine'; o.frequency.setValueAtTime(f * 1.03, t); o.frequency.exponentialRampToValueAtTime(f, t + 0.4);
+        const g = ctx.createGain(); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(v, t + 0.03); g.gain.exponentialRampToValueAtTime(0.0001, t + d);
+        o.connect(g); g.connect(master); g.connect(verb); o.start(t); o.stop(t + d + 0.1);
+      });
+      // shimmer / crash on the strike
+      const src = ctx.createBufferSource(); src.buffer = noiseBuf();
+      const hp = ctx.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 4500;
+      const g = ctx.createGain(); g.gain.setValueAtTime(0.35, t); g.gain.exponentialRampToValueAtTime(0.001, t + 1.6);
+      src.connect(hp); hp.connect(g); g.connect(master); g.connect(verb); src.start(t); src.stop(t + 1.7);
+      // low thump
+      const k = ctx.createOscillator(); k.frequency.setValueAtTime(110, t); k.frequency.exponentialRampToValueAtTime(45, t + 0.35);
+      const kg = ctx.createGain(); kg.gain.setValueAtTime(0.8, t); kg.gain.exponentialRampToValueAtTime(0.001, t + 0.6);
+      k.connect(kg); kg.connect(master); k.start(t); k.stop(t + 0.7);
+    }
+    function stop() {
+      rollNodes.forEach((n) => { try { n.stop(); } catch (e) {} }); rollNodes = [];
+      if (audio) { audio.pause(); }
+    }
+    return { roll, gong, stop };
+  })();
+  setTimeout(() => { S.booted = true; }, 2000);   // no gong for a winner that was already shown before the page opened
+
   function tickCount(p) {
     const n = Math.ceil(p.left / 1000);
     const fg = crown.querySelector('.cd-fg'); if (!fg) return;

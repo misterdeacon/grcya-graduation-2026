@@ -14,12 +14,12 @@ window.GRCYA_CONFIG = {
   // Preset awards (LINE 2) and people below are saved to Firebase the first time a host logs in.
   // To push a new list later, edit it AND change presetId — the host panel will replace the award list once.
   defaultAwards: ["最佳忠心服侍奖", "最佳伸出援手奖", "最佳时尚服装奖", "最佳氛围担当奖", "最佳领袖风范奖",
-    "最佳暖心天使奖", "最佳隐藏实力奖", "最佳认亲认戚奖", "最佳聊天搭子奖", "最佳已读乱回奖"],
+                  "最佳暖心天使奖", "最佳隐藏实力奖", "最佳认亲认戚奖", "最佳聊天搭子奖", "最佳已读乱回奖"],
   // Preset participants (nicknames). Also saved on first host login; edit later in the host panel.
   defaultPeople: ["Jiemin", "Deacon", "Enci", "Jaclyn", "Boey", "Cein", "Faye", "Pei wen", "Elora", "Joe",
-    "Gab", "Chloe", "Yinyin", "Karen", "Cheesheng", "Grace chong", "Yiqian", "Engho", "Harry", "Jingqian",
-    "Kelphen", "Jeejay", "Pakyu", "Zhiyuan", "Eric", "Vanessa", "Nicky", "Anson", "Zoe", "Elvin",
-    "Grace", "Willard", "Jimmy", "Yuheng"],
+                  "Gab", "Chloe", "Yinyin", "Karen", "Cheesheng", "Grace chong", "Yiqian", "Engho", "Harry", "Jingqian",
+                  "Kelphen", "Jeejay", "Pakyu", "Zhiyuan", "Eric", "Vanessa", "Nicky", "Anson", "Zoe", "Elvin",
+                  "Grace", "Willard", "Jimmy", "Yuheng"],
   presetId: "line2-v2",
   defaultMinutes: 2,      // voting time per award
   revealSeconds: 5,       // countdown before a winner is shown

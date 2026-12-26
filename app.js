@@ -85,7 +85,7 @@
       const awards = {}; titles.forEach((t, i) => { awards['a' + i] = { title: t, order: i }; });
       const votes = { a0: { v1: 'p1', v2: 'p1', v3: 'p0', v4: 'p1', v5: 'p3', v6: 'p0', v7: 'p5', v8: 'p1', v9: 'p14', v10: 'p0', v11: 'p19' } };
       tree = { [ROOT]: { people, awards, votes, settings: { title: 'GRCYA Awards 2026', onePrize: true, minutes: CFG.defaultMinutes || 2 },
-        live: { awardId: 'a0', voting: true, endsAt: Date.now() + (CFG.defaultMinutes || 2) * 60000, reveal: true, layout: 'bar' } } };
+        live: { awardId: 'a0', voting: true, endsAt: Date.now() + (CFG.defaultMinutes || 2) * 60000, reveal: true, layout: 'board' } } };
       try { localStorage.setItem(KEY, JSON.stringify(tree)); } catch (e) {}
     }
 
@@ -177,7 +177,7 @@
     const p = pending(state, awardId);
     return p && p.left <= 0 ? p.winner : null;
   }
-  const revealMs = () => (Number(CFG.revealSeconds) || 10) * 1000;
+  const revealMs = () => (Number(CFG.revealSeconds) || 5) * 1000;
 
   const palette = ['#E8B84A', '#C23B4E', '#7FC8A9', '#8DB6E8', '#B58BD6', '#EE8B4A', '#F2A7B8', '#B9C36A', '#3FA7A0', '#D9C59A'];
 
