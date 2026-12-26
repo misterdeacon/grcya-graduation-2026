@@ -227,24 +227,28 @@
 
   // Write the preset awards from config.js once per presetId (first host login, or after you change presetId).
   async function applyPreset() {
-    const d = Array.isArray(CFG.defaultAwards) ? CFG.defaultAwards.filter(Boolean) : [];
     const pid = CFG.presetId || 'default';
-    const done = S.settings && S.settings.presetId === pid;
-    const hasAwards = list(S.awards).length > 0;
-    if (!d.length || (done && hasAwards)) return;
-    const byTitle = new Map(list(S.awards).map((a) => [a.title, a]));
-    const next = {};
-    d.forEach((t, i) => {
-      const o = byTitle.get(t);   // keep the same id (and any winner) for awards that already exist
-      next[o ? o.id : Store.newId()] = o && o.winner ? { title: t, order: i, winner: o.winner } : { title: t, order: i };
-    });
+    if (S.settings && S.settings.presetId === pid) return;           // already applied once
+    const clean = (a) => (Array.isArray(a) ? [...new Set(a.map((x) => String(x).trim()).filter(Boolean))] : []);
+    const awardsIn = clean(CFG.defaultAwards), peopleIn = clean(CFG.defaultPeople).slice(0, MAX);
+    if (!awardsIn.length && !peopleIn.length) return;
+
+    // Keep existing ids (and winners) for names/titles that are already there.
+    const awards = {}, byTitle = new Map(list(S.awards).map((a) => [a.title, a]));
+    awardsIn.forEach((t, i) => { const o = byTitle.get(t); awards[o ? o.id : Store.newId()] = o && o.winner ? { title: t, order: i, winner: o.winner } : { title: t, order: i }; });
+    const people = {}, byName = new Map(list(S.people).map((p) => [p.name.toLowerCase(), p]));
+    peopleIn.forEach((n, i) => { const o = byName.get(n.toLowerCase()); people[o ? o.id : Store.newId()] = { name: n, order: i }; });
+
+    const parts = [];
     await run(async () => {
-      await Store.set('awards', next);
+      if (awardsIn.length) { await Store.set('awards', awards); parts.push(awardsIn.length + ' 个奖项'); }
+      if (peopleIn.length) { await Store.set('people', people); parts.push(peopleIn.length + ' 位参与者'); }
       const st = { presetId: pid };
       if (!S.settings || !S.settings.minutes) st.minutes = CFG.defaultMinutes || 2;
       await Store.update('settings', st);
-      if (S.live && S.live.awardId && !next[S.live.awardId]) await Store.update('live', { awardId: null, voting: false, endsAt: null, ended: null, pending: null });
-    }, `已存入 ${d.length} 个预设奖项`);
+      if (S.live && S.live.awardId && awardsIn.length && !awards[S.live.awardId]) await Store.update('live', { awardId: null, voting: false, endsAt: null, ended: null, pending: null });
+      toast('已存入预设：' + parts.join('、'));
+    });
   }
 
   async function saveAwards() {
