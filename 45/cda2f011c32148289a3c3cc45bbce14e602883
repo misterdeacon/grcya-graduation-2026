@@ -1,0 +1,25 @@
+config.js
+  h_3542dd579f53a9 4-10
+  s_5504b89e5a4d05::t_0c1f8ed2274e83 16
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "45cda2f011c32148289a3c3cc45bbce14e602883",
+  "prompts": {},
+  "humans": {
+    "h_3542dd579f53a9": {
+      "author": "tiekken.ooi <tiekken.ooi@shopee.com>"
+    }
+  },
+  "sessions": {
+    "s_5504b89e5a4d05": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "46d3899b-dd66-45bb-bbf2-7807be93dc8c",
+        "model": "unknown"
+      },
+      "human_author": "tiekken.ooi <tiekken.ooi@shopee.com>"
+    }
+  }
+}
