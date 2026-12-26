@@ -14,15 +14,16 @@ Run `python3 -m http.server` in this folder, then open admin, screen and a few i
 
 ## Go live
 1. Firebase console → use the bingo project or create one.
-   - **Build → Authentication → Sign-in method → Anonymous → Enable.**
+   - **Build → Authentication → Sign-in method:** enable **Anonymous** (voters) and **Email/Password** (host).
+   - **Authentication → Users → Add user:** create the host account(s) — email + password. Only these can log in to `admin.html`.
+   - **Authentication → Settings → User actions:** untick **Enable create (sign-up)**, so nobody can make their own account.
    - **Authentication → Settings → Authorized domains → add `<your-username>.github.io`.**
    - **Build → Realtime Database → Create database** (Singapore `asia-southeast1` is closest).
 2. **Realtime Database → Rules**: paste `database.rules.json`.
    If the database already has rules for another app, merge — keep both top-level keys inside `"rules"`.
 3. **Project settings → Your apps → Web app** → copy the config into `config.js` (include `databaseURL`).
 4. Push the folder to GitHub, enable Pages.
-5. Open `admin.html` on your laptop. It shows a path like `grcyaAwards/admins/AbC123…`.
-   In Realtime Database → Data, add that key with value `true`, refresh. That device is now host.
+5. Open `admin.html` and log in with the host account. Use **退出登录** to sign out.
 
 ## On the night
 1. The 10 awards from `config.js` load automatically the first time admin opens. Admin: add up to 40 people (type a name, or paste many separated by commas/new lines; ✕ twice to delete), award titles, tick **每人最多得一个奖** if everyone should get a turn.

@@ -17,9 +17,12 @@
     firebase.initializeApp(fb);
     const db = firebase.database();
     const auth = firebase.auth();
+    // Participants are signed in anonymously in the background. A host who logged in with an email account keeps that account.
     const ready = new Promise((resolve, reject) => {
-      auth.onAuthStateChanged((u) => { if (u) resolve(u.uid); });
-      auth.signInAnonymously().catch(reject);
+      const off = auth.onAuthStateChanged((u) => {
+        if (u) { off(); resolve(u.uid); }
+        else auth.signInAnonymously().catch(reject);
+      });
     });
     let offset = 0;
     db.ref('.info/serverTimeOffset').on('value', (snap) => { offset = snap.val() || 0; });
@@ -38,7 +41,11 @@
       update: (p, v) => db.ref(full(p)).update(v),
       remove: (p) => db.ref(full(p)).remove(),
       newId: () => db.ref().push().key,
-      onConnection(cb) { db.ref('.info/connected').on('value', (s) => cb(s.val() === true)); }
+      onConnection(cb) { db.ref('.info/connected').on('value', (s) => cb(s.val() === true)); },
+      user: () => auth.currentUser,
+      signInEmail: (email, pw) => auth.signInWithEmailAndPassword(email, pw),
+      resetPassword: (email) => auth.sendPasswordResetEmail(email),
+      signOut: () => auth.signOut()
     };
   } else {
     // Demo store: one JSON tree in localStorage, synced across tabs with the storage event.
@@ -97,7 +104,11 @@
       remove: async (p) => { write(p, null); commit(); },
       newId: () => 'k' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
       onConnection(cb) { cb(true); },
-      resetDemo() { localStorage.removeItem(KEY); location.reload(); }
+      resetDemo() { localStorage.removeItem(KEY); location.reload(); },
+      user: () => ({ isAnonymous: true, uid }),
+      signInEmail: async () => { throw Object.assign(new Error('demo'), { code: 'demo' }); },
+      resetPassword: async () => {},
+      signOut: async () => {}
     };
   }
 
@@ -133,9 +144,11 @@
     return new URL('index.html', location.href).href.replace(/index\.html$/, '');
   }
 
-  async function isAdmin(uid) {
+  // Host = anyone signed in with an email/password account you created in Firebase (Authentication → Users).
+  async function isAdmin() {
     if (Store.demo) return true;
-    try { return (await Store.get('admins/' + uid)) === true; } catch (e) { return false; }
+    const u = Store.user();
+    return !!(u && !u.isAnonymous && (u.providerData || []).some((p) => p.providerId === 'password'));
   }
 
   // Watch the four shared nodes into one state object.

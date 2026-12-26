@@ -1,5 +1,5 @@
 (function () {
-  const { Store, list, nominees, tally, ranked, esc, isAdmin, watchCore, ROOT, isOpen, timeLeft, fmt, pending, revealMs, CFG } = GRCYA;
+  const { Store, list, nominees, tally, ranked, esc, isAdmin, watchCore, isOpen, timeLeft, fmt, pending, revealMs, CFG } = GRCYA;
   const root = document.getElementById('root');
   const S = { live: null, awards: null, people: null, settings: null, votes: null, uid: null, loaded: 0 };
   let unVotes = null, votesFor, built = false, closing = false, finishing = false, seeded = false;
@@ -17,17 +17,57 @@
 
   Store.ready.then(async (uid) => {
     S.uid = uid;
-    if (!(await isAdmin(uid))) return gate(uid);
+    if (!(await isAdmin())) {
+      const u = Store.user();
+      if (u && !u.isAnonymous) await Store.signOut();   // some other kind of account: back to the login form
+      return gate();
+    }
+    signedInBar();
     watchCore(S, () => { S.loaded++; sync(); });
   }).catch((e) => { root.innerHTML = `<div class="panel gate"><h2>连不上 Firebase</h2><p class="sub">${esc(e.message)}</p><p class="note">请检查 config.js，并确认 Firebase 已开启 Anonymous 登录。</p></div>`; });
 
-  function gate(uid) {
-    root.innerHTML = `<div class="panel gate"><h2>这台设备还不是管理员</h2>
-      <p class="sub">在 Firebase 控制台 → Realtime Database → Data，新增下面这一项，然后刷新本页。只需要做一次。</p>
-      <p class="note">路径</p><code>${esc(ROOT)}/admins/${esc(uid)}</code>
-      <p class="note">值</p><code>true</code>
-      <button class="btn" id="cp">复制路径</button></div>`;
-    root.querySelector('#cp').onclick = () => navigator.clipboard.writeText(`${ROOT}/admins/${uid}`).then(() => toast('已复制'));
+  const authMsg = (e) => ({
+    'auth/operation-not-allowed': 'Firebase 里还没开启 Email/Password 登录（Authentication → Sign-in method）。',
+    'auth/invalid-credential': '邮箱或密码不对。', 'auth/invalid-login-credentials': '邮箱或密码不对。',
+    'auth/wrong-password': '邮箱或密码不对。', 'auth/user-not-found': '邮箱或密码不对。', 'auth/invalid-email': '邮箱格式不对。',
+    'auth/too-many-requests': '尝试太多次，请稍后再试。', 'auth/network-request-failed': '网络连接失败，请再试一次。',
+    demo: '演示模式不需要登录。填好 config.js 之后登录才会生效。'
+  }[e.code] || e.message);
+
+  function gate() {
+    root.innerHTML = `<div class="panel gate login">
+      <h2>主持人登录</h2>
+      <p class="sub">用在 Firebase 开好的主持人账号登录。投票的人不需要登录。</p>
+      <form id="eForm" novalidate>
+        <label for="em">邮箱</label><input type="email" id="em" autocomplete="username" required>
+        <label for="pw">密码</label><input type="password" id="pw" autocomplete="current-password" required>
+        <button class="btn pine" type="submit" id="eBtn">登录</button>
+      </form>
+      <button class="btn quiet" id="forgot" type="button">忘记密码？</button>
+      <p class="err" id="err" role="alert"></p>
+    </div>`;
+    const err = root.querySelector('#err');
+    root.querySelector('#eForm').onsubmit = async (e) => {
+      e.preventDefault();
+      const em = root.querySelector('#em').value.trim(), pw = root.querySelector('#pw').value, btn = root.querySelector('#eBtn');
+      if (!em || !pw) { err.textContent = '请输入邮箱和密码。'; return; }
+      err.textContent = ''; btn.disabled = true; btn.textContent = '登录中…';
+      try { await Store.signInEmail(em, pw); location.reload(); }
+      catch (x) { err.textContent = authMsg(x); btn.disabled = false; btn.textContent = '登录'; }
+    };
+    root.querySelector('#forgot').onclick = async () => {
+      const em = root.querySelector('#em').value.trim();
+      if (!em) { err.textContent = '先在上面输入邮箱，再按「忘记密码」。'; return; }
+      try { await Store.resetPassword(em); err.textContent = ''; toast('如果这个邮箱有账号，重设密码的邮件已发出'); } catch (x) { err.textContent = authMsg(x); }
+    };
+  }
+
+  function signedInBar() {
+    const u = Store.user() || {};
+    if (Store.demo || u.isAnonymous) return;
+    const top = document.querySelector('.a-top');
+    top.insertAdjacentHTML('beforeend', `<span class="who">${esc(u.email || u.displayName || '')}</span><button class="btn quiet out" id="logout" type="button">退出登录</button>`);
+    top.querySelector('#logout').onclick = () => Store.signOut().then(() => location.reload());
   }
 
   function sync(changed) {
