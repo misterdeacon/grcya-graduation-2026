@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>大屏幕 · GRCYA Awards</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;700&family=Noto+Serif+SC:wght@700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="screen">
+<aside class="rail" id="rail">
+  <h2>扫码投票</h2>
+  <div class="qr" id="qr"></div>
+  <p class="join" id="join"></p>
+  <div class="voters"><b id="voters">0</b><span>人已投票</span></div>
+</aside>
+<section class="stage">
+  <header class="st-head">
+    <h1 class="st-title" id="title">GRCYA Awards</h1>
+    <span class="chip" id="chip"><i></i><span>等待开始</span></span>
+  </header>
+  <div class="chart" id="chart"></div>
+  <div class="crown" id="crown" hidden></div>
+  <footer class="dock">
+    <button type="button" data-layout="bar">柱状图</button>
+    <button type="button" data-layout="donut">圆环图</button>
+    <button type="button" data-layout="board">前十榜</button>
+    <button type="button" data-layout="winners">得奖名单</button>
+    <span class="sp"></span>
+    <span class="tot" id="tot"></span>
+    <button type="button" id="railBtn">隐藏二维码</button>
+    <button type="button" id="fsBtn">全屏</button>
+    <span class="keys">键盘 1–4 切换 · 空格 得主/票数 · F 全屏 · Q 二维码</span>
+  </footer>
+</section>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script src="config.js"></script>
+<script src="app.js"></script>
+<script src="screen.js"></script>
+</body>
+</html>
