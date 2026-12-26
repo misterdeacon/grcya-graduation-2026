@@ -1,0 +1,41 @@
+.gitignore
+  s_5504b89e5a4d05::t_15ab8005292ef4 1
+README.md
+  s_5504b89e5a4d05::t_2e79cbf7a8316c 1-38
+admin.html
+  s_5504b89e5a4d05::t_bb35a0c9f2eb67 1-29
+admin.js
+  s_5504b89e5a4d05::t_a44f7d34c5c9d0 1-252
+app.js
+  s_5504b89e5a4d05::t_6a1e7d6a2c5dfe 1-182
+config.js
+  s_5504b89e5a4d05::t_0d77ac2ab7fb80 1-21
+database.rules.json
+  s_5504b89e5a4d05::t_04ce2e30f86cee 1-31
+index.html
+  s_5504b89e5a4d05::t_7b5d7718454768 1-23
+screen.html
+  s_5504b89e5a4d05::t_ed5b9c5b9d384e 1-46
+screen.js
+  s_5504b89e5a4d05::t_74e2d6282e8f92 1-250
+style.css
+  s_5504b89e5a4d05::t_d29d6bc854dc86 1-324
+vote.js
+  s_5504b89e5a4d05::t_fd42d5f6b72892 1-149
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "29d5ba7a6509fd73e9b9ddc0e0df3c072ebf2414",
+  "prompts": {},
+  "sessions": {
+    "s_5504b89e5a4d05": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "46d3899b-dd66-45bb-bbf2-7807be93dc8c",
+        "model": "unknown"
+      },
+      "human_author": "tiekken.ooi <tiekken.ooi@shopee.com>"
+    }
+  }
+}
